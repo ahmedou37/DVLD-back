@@ -1,0 +1,15 @@
+<Solution>
+  <Project Path="ApiLayerProject/ApiLayerProject.csproj" Id="46bab96f-eb5b-4c0c-b591-54111ebb4cb3" />
+  <Project Path="BisnessLayerProject/BisnessLayerProject.csproj" Id="f1d4fed6-4dc2-4fb0-80c3-906041f7d828">
+    <BuildType Project="Debug" />
+  </Project>
+  <Project Path="ConsoleApp1/ConsoleApp1.csproj" Id="b3b1859a-af87-4f25-b339-3a7bc8bf9d80">
+    <BuildType Project="Debug" />
+  </Project>
+  <Project Path="DataProject/DataProject.csproj" Id="caeb2941-c892-46e3-aee9-db91166981b9">
+    <BuildType Project="Debug" />
+  </Project>
+  <Project Path="ModelProject/ModelProject.csproj" Id="e31b5f93-c1f6-4e31-b5f5-67c15155e3b3">
+    <BuildType Project="Debug" />
+  </Project>
+</Solution>

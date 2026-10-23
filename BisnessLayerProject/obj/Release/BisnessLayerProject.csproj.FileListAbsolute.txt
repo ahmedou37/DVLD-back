@@ -1,0 +1,2 @@
+C:\documents\course19\Solution1\BisnessLayerProject\obj\Release\BisnessLayerProject.csproj.AssemblyReference.cache
+C:\documents\course19\Solution1\BisnessLayerProject\obj\Release\BisnessLayerProject.csproj.CoreCompileInputs.cache

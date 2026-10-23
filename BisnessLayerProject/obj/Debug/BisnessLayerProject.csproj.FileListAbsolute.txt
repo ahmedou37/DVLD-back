@@ -1,0 +1,11 @@
+C:\documents\course19\Solution1\BisnessLayerProject\bin\Debug\BisnessLayerProject.dll
+C:\documents\course19\Solution1\BisnessLayerProject\bin\Debug\BisnessLayerProject.pdb
+C:\documents\course19\Solution1\BisnessLayerProject\bin\Debug\DataProject.dll
+C:\documents\course19\Solution1\BisnessLayerProject\bin\Debug\ModelProject.dll
+C:\documents\course19\Solution1\BisnessLayerProject\bin\Debug\DataProject.pdb
+C:\documents\course19\Solution1\BisnessLayerProject\bin\Debug\ModelProject.pdb
+C:\documents\course19\Solution1\BisnessLayerProject\obj\Debug\BisnessLayerProject.csproj.AssemblyReference.cache
+C:\documents\course19\Solution1\BisnessLayerProject\obj\Debug\BisnessLayerProject.csproj.CoreCompileInputs.cache
+C:\documents\course19\Solution1\BisnessLayerProject\obj\Debug\BisnessL.B1B66D2A.Up2Date
+C:\documents\course19\Solution1\BisnessLayerProject\obj\Debug\BisnessLayerProject.dll
+C:\documents\course19\Solution1\BisnessLayerProject\obj\Debug\BisnessLayerProject.pdb

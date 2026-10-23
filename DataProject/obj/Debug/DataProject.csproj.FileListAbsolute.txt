@@ -1,0 +1,9 @@
+C:\documents\course19\Solution1\DataProject\bin\Debug\DataProject.dll
+C:\documents\course19\Solution1\DataProject\bin\Debug\DataProject.pdb
+C:\documents\course19\Solution1\DataProject\bin\Debug\ModelProject.dll
+C:\documents\course19\Solution1\DataProject\bin\Debug\ModelProject.pdb
+C:\documents\course19\Solution1\DataProject\obj\Debug\DataProject.csproj.AssemblyReference.cache
+C:\documents\course19\Solution1\DataProject\obj\Debug\DataProject.csproj.CoreCompileInputs.cache
+C:\documents\course19\Solution1\DataProject\obj\Debug\DataProj.8ED47114.Up2Date
+C:\documents\course19\Solution1\DataProject\obj\Debug\DataProject.dll
+C:\documents\course19\Solution1\DataProject\obj\Debug\DataProject.pdb

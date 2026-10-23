@@ -1,0 +1,2 @@
+C:\documents\course19\Solution1\DataProject\obj\Release\DataProject.csproj.AssemblyReference.cache
+C:\documents\course19\Solution1\DataProject\obj\Release\DataProject.csproj.CoreCompileInputs.cache

@@ -1,0 +1,6 @@
+C:\documents\course19\Solution1\ModelProject\bin\Debug\ModelProject.dll
+C:\documents\course19\Solution1\ModelProject\bin\Debug\ModelProject.pdb
+C:\documents\course19\Solution1\ModelProject\obj\Debug\ModelProject.csproj.AssemblyReference.cache
+C:\documents\course19\Solution1\ModelProject\obj\Debug\ModelProject.csproj.CoreCompileInputs.cache
+C:\documents\course19\Solution1\ModelProject\obj\Debug\ModelProject.dll
+C:\documents\course19\Solution1\ModelProject\obj\Debug\ModelProject.pdb
