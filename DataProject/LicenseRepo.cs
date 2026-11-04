@@ -15,7 +15,7 @@ namespace DataProject
         private static string connectString = "Server=.;Database=DVLD;User Id=sa;Password=sa123456";
 
 
-        public static int AddLocalLicense(LocalDLApp app , int createdBy, string Notes = null)//fix and get license by appID ( the first row) , 3.get person local and int licenses history and driver
+        public static int AddLocalLicense(LocalDLApp app , int createdBy, string Notes = null)
         {
 
             int licenseID = 0;
@@ -31,13 +31,13 @@ namespace DataProject
                 connection.Open();
                 transaction = connection.BeginTransaction();
 
-                //decimal fees = GetLicenseClassFees(app.LicenseClassID,connection,transaction);
-                //   int appID =AppRepo.AddApplication(PersoneID,1, createdBy, connection, transaction);
                 licenseClass licenseClass = getLicenseClasseByID(app.LicenseClassID);
-                int driverID = DriverRepo.AddDriver(app.PersonID, createdBy,connection , transaction);
+
+                int driverID = DriverRepo.getDriverIdOrAddDriver(app.PersonID, createdBy,connection , transaction);
                 Debug.WriteLine("is Driver added  id: " + driverID);
 
                 bool isDriverActiveLicenseIncreased = IncreaseDriverActiveLicenses(driverID,connection,transaction);
+                Debug.WriteLine("is Driver active license increased: " + isDriverActiveLicenseIncreased);
 
                 bool isStatusUpdated = AppRepo.SetAppStatusToCompleted(app.ApplicationID,connection,transaction);
                 Debug.WriteLine("is Status update : " + isStatusUpdated);
@@ -823,7 +823,7 @@ namespace DataProject
         }
 
         //detain 
-        public static int DetainLicense(LicenseModel license, int createdBy, decimal FineFeet)
+        public static int DetainLicense(int licenseID, int createdBy, decimal FineFeet)
         {
 
             int detainID = 0;
@@ -843,13 +843,13 @@ namespace DataProject
 
                 SqlCommand command = new SqlCommand(query, connection,transaction);
 
-                command.Parameters.AddWithValue("@LicenseID", license.LicenseID);
+                command.Parameters.AddWithValue("@LicenseID", licenseID);
                 command.Parameters.AddWithValue("@DetainDate", DateTime.Now);
                 command.Parameters.AddWithValue("@FineFees", FineFeet);
                 command.Parameters.AddWithValue("@CreatedByUserID",createdBy);
                 command.Parameters.AddWithValue("@IsReleased", false);
 
-                isDetainedUpdated = setIsDetainedLicense(license.LicenseID, true , connection,transaction);
+                isDetainedUpdated = setIsDetainedLicense(licenseID, true , connection,transaction);
 
                 Object reader = command.ExecuteScalar();
 
@@ -880,23 +880,24 @@ namespace DataProject
             return detainID;
         }
 
+
         //release
-        public static int ReleaseLicense(int DetainID , LicenseModel license, int createdBy)
+        public static int ReleaseLicense(int detainID,int licenseID , int createdBy)
         {
+            Debug.WriteLine("called release ");
             int releasedAppID = 0;
             SqlConnection connection = new SqlConnection(connectString);
             SqlTransaction transaction = null;
-
         
             try
             {
                 connection.Open();
                 transaction = connection.BeginTransaction();
 
-                int personID = getPersonIDByLicenseID(license.LicenseID);
+                int personID = getPersonIDByLicenseID(licenseID);
                 int appID = AppRepo.AddApplication(personID, 5, createdBy, connection, transaction);
 
-                bool isDetainedUpdated = setIsDetainedLicense(license.LicenseID, false, connection, transaction);
+                bool isDetainedUpdated = setIsDetainedLicense(licenseID, false, connection, transaction);
 
                 string query = @"UPDATE DetainedLicenses
                                     SET IsReleased          = @IsReleased,
@@ -911,7 +912,7 @@ namespace DataProject
                 command.Parameters.AddWithValue("@ReleaseDate", DateTime.Now);
                 command.Parameters.AddWithValue("@ReleasedByUserID", createdBy);
                 command.Parameters.AddWithValue("@ReleaseApplicationID", appID);
-                command.Parameters.AddWithValue("@DetainID", DetainID);
+                command.Parameters.AddWithValue("@DetainID", detainID);
 
                 int effectedRows = command.ExecuteNonQuery();
 
@@ -996,6 +997,33 @@ namespace DataProject
                 Console.WriteLine("error :" + e.Message);
             }
             return DetainID;
+
+        }
+        public static int GetLicenseIDByDetainedID(int DetainID)
+        {
+            int licenseID = 0;
+
+            SqlConnection connection = new SqlConnection(connectString);
+            string query = "select l.LicenseID from Licenses l join DetainedLicenses dl on l.LicenseID=dl.LicenseID where dl.DetainID=@DetainID";
+
+            SqlCommand sqlCommand = new SqlCommand(query, connection);
+
+            sqlCommand.Parameters.AddWithValue("@DetainID", DetainID);
+            try
+            {
+                connection.Open();
+                SqlDataReader reader = sqlCommand.ExecuteReader();
+                if (reader.Read() && reader != null && reader[0] != DBNull.Value)
+                {
+                    licenseID = (int)reader[0];
+                }
+                connection.Close();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("error :" + e.Message);
+            }
+            return licenseID;
 
         }
 
@@ -1334,7 +1362,7 @@ namespace DataProject
         public static DetainedLicenseModel FindDetainedLicenseByLicenseID(int LicenseID)
         {
             SqlConnection connection = new SqlConnection(connectString);
-            string query = "select * from DetainedLicenses where LicenseID = @LicenseID";
+            string query = "select * from DetainedLicenses where LicenseID = @LicenseID and isReleased=0";
 
             SqlCommand sqlCommand = new SqlCommand(query, connection);
             sqlCommand.Parameters.AddWithValue("@LicenseID", LicenseID);
@@ -1385,8 +1413,8 @@ namespace DataProject
             sqlCommand.Parameters.AddWithValue("@DriverID", driverID);
             try
             {
-                SqlDataReader reader = sqlCommand.ExecuteReader();
-                if (reader.Read())
+                int effectedRows = sqlCommand.ExecuteNonQuery();
+                if (effectedRows > 0)
                 {
                     ISIncreased = true;
                 }

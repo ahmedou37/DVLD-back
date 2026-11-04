@@ -84,7 +84,6 @@ namespace DataProject
 
         public static bool UpdateTestType(int id, testType testType)
         {
-            Debug.WriteLine("apptype ...: " + testType.TestTypeTitle);
             bool IsUpdate = false;
             SqlConnection connection = new SqlConnection(connectString);
             string query = @"UPDATE TestTypes SET TestTypeTitle = @TestTypeTitle,TestTypeDescription = @TestTypeDescription, TestTypeFees = @TestFees WHERE TestTypeID = @TestTypeID";
@@ -130,8 +129,6 @@ namespace DataProject
                 if (reader.Read())
                 {
                     fees = reader.GetDecimal(reader.GetOrdinal("TestTypeFees"));
-                    // Or: fees = Convert.ToDecimal(reader["AppLicationFees"]);
-                    // Or: fees = (decimal)reader["AppLicationFees"];
                 }
             }
             catch (Exception e)

@@ -133,6 +133,14 @@ namespace DataProject
             return driverID;
         }
 
+        public static int getDriverIdOrAddDriver(int PersonID, int createdBy, SqlConnection connection = null, SqlTransaction transaction = null)
+        {
+            int existedDriverID = getDriverIDByPersonID(PersonID);
+            if (existedDriverID>0) { return existedDriverID; };
+
+            return AddDriver(PersonID, createdBy, connection, transaction);
+        }
+
         public static int getDriverIDByPersonID(int PersonID, SqlConnection connection = null, SqlTransaction transaction = null)
         {
             int driverID = 0;
@@ -184,6 +192,64 @@ namespace DataProject
             return driverID;
         }
 
+        public static bool isPersonAlreadyDriver(int PersonID)
+        {
+            bool IsFound = false;
+
+            SqlConnection connection = new SqlConnection(connectString);
+            string query = @"Select 1 from Drivers where PersonID=@PersonID ";
+
+            SqlCommand sqlCommand = new SqlCommand(query, connection);
+
+            sqlCommand.Parameters.AddWithValue("@PersonID", PersonID);
+
+            try
+            {
+                connection.Open();
+                SqlDataReader reader = sqlCommand.ExecuteReader();
+                if (reader.Read())
+                {
+                    IsFound = true;
+                }
+                connection.Close();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("error :" + e.Message);
+            }
+            return IsFound;
+
+        }
+
+
+        public static bool DoesDriverHasInternationalLicense(int DriverID)
+        {
+            bool IsFound = false;
+
+            SqlConnection connection = new SqlConnection(connectString);
+            string query = @"Select 1 FROM InternationalLicense WHERE DriverID = @DriverID ";
+
+            SqlCommand sqlCommand = new SqlCommand(query, connection);
+
+            sqlCommand.Parameters.AddWithValue("@DriverID", DriverID);
+
+            try
+            {
+                connection.Open();
+                SqlDataReader reader = sqlCommand.ExecuteReader();
+                if (reader.Read())
+                {
+                    IsFound = true;
+                }
+                connection.Close();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("error :" + e.Message);
+            }
+            return IsFound;
+
+        }
 
     }
 }

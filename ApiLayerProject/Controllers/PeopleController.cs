@@ -43,7 +43,6 @@ namespace ApiLayerProject.Controllers
 
 
         // DELETE api/<controller>/5
-        //not found , ok , bad
         public IHttpActionResult Delete(int id)
         {
             if (id < 1) { return BadRequest(); }

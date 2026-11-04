@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
+using System.Diagnostics;
 
 namespace DataProject
 {
@@ -207,11 +208,39 @@ namespace DataProject
         {
             bool IsFound = false;
             SqlConnection connection = new SqlConnection(connectString);
-            string query = "SELECT 1 FROM Users WHERE userID = @id";
+            string query = "SELECT 1 FROM Users WHERE UserID = @id";
 
             SqlCommand sqlCommand = new SqlCommand(query, connection);
 
             sqlCommand.Parameters.AddWithValue("@id", id);
+            try
+            {
+                User user = new User();
+                connection.Open();
+                SqlDataReader reader = sqlCommand.ExecuteReader();
+                if (reader.Read())
+                {
+                    IsFound = true;
+                    reader.Close();
+                }
+                connection.Close();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("error :" + e.Message);
+            }
+            return IsFound;
+        }
+
+        public static bool IsUserNameExiste(string Username)
+        {
+            bool IsFound = false;
+            SqlConnection connection = new SqlConnection(connectString);
+            string query = "SELECT 1 FROM Users WHERE UserName= @Username";
+
+            SqlCommand sqlCommand = new SqlCommand(query, connection);
+
+            sqlCommand.Parameters.AddWithValue("@Username", Username);
             try
             {
                 User user = new User();

@@ -30,9 +30,8 @@ namespace BisnessLayerProject
             if (DoesLocalDlAppContainsAppointmentType(appointment)) { return 0; }
 
             appointment.CreatedByUserId =UserService.CurrentUser.UserId;
-            TestType test= (TestType)appointment.TestTypeID;
-            appointment.PaidFees = test.GetFees();//change this to db
-
+            //TestType test= (TestType)appointment.TestTypeID;
+            appointment.PaidFees = TestTypesRepo.GetTestTypeFees(appointment.TestTypeID);
             return TestAppointmentRepo.AddTestAppointment(appointment);
         }
 
@@ -104,15 +103,15 @@ namespace BisnessLayerProject
         {
             TestAppointment appointment = FindByID(TestAppointmentID);
 
-            if (appointmentDate != null) { appointment.AppointmentDate = appointmentDate; }
             if (appointment.TestAppointmentID==0 || appointment.IsLocked == false) {  return 0; };
 
             if (UserService.CurrentUser.UserId == 0) { 
                 Debug.WriteLine("no user lgin");
                 return 0;
             }
-           // if (!TestAppointmentRepo.IsTestAppointmentExiste(TestAppointmentID)) { return 0; }
             if (TestAppointmentRepo.DoesAppointmentHasPassedTests(TestAppointmentID)) { return 0; }
+
+            if (appointmentDate != null) { appointment.AppointmentDate = appointmentDate; }
 
             return TestAppointmentRepo.RetakeTest(appointment,PersonID , UserService.CurrentUser.UserId);
         }

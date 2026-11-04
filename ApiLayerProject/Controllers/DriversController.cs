@@ -33,7 +33,6 @@ namespace ApiLayerProject.Controllers
             return Ok(driverID);
         }
 
-        // GET api/drivers/getByPersonID/5
         [Route("api/drivers/getByPersonID/{personID}")]
         [HttpGet]
         public IHttpActionResult GetDriverIDByPersonID(int personID)

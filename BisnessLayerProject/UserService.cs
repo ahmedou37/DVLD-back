@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using ModelProject;
 using DataProject;
+using System.Diagnostics;
 
 
 namespace BisnessLayerProject
@@ -28,7 +29,7 @@ namespace BisnessLayerProject
         {
             if (user.Password == null || user.Password == "" || user.UserName == null || user.UserName == "")
             {
-                Console.Write("Username and Password Required");
+                Debug.WriteLine("Username and Password Required");
                 return 0;
             }
             return UserRepo.AddUser(user);
@@ -47,7 +48,7 @@ namespace BisnessLayerProject
         {
             if (Password == null || Password == "")
             {
-                Console.Write("Password Required");
+                Debug.WriteLine("Password Required");
                 return false;
             }
             user = UserRepo.FindByID(id);
@@ -58,11 +59,15 @@ namespace BisnessLayerProject
 
         public static bool ChangePassword(int id,  string Password)
         {
-            //if (Password == null || Password == "")
-            //{
-            //    Console.Write("Password Required");
-            //    return false;
-            //}
+            if (Password == null || Password == "")
+            {
+                Debug.WriteLine("Password Required");
+                return false;
+            }
+            if (!IsUserExiste(id)) {
+                Debug.WriteLine("User not found");
+                return false;
+            }
             //User user = new User();
             //if (!checkPassword(id, CurrentPassword, ref user)) { return false; }
 
@@ -72,6 +77,10 @@ namespace BisnessLayerProject
         public static bool IsUserExiste(int id)
         {
             return UserRepo.IsUserExiste(id);
+        }
+        public static bool IsUserNameExiste(string username)
+        {
+            return UserRepo.IsUserNameExiste(username);
         }
 
         public static bool login(LoginDto login)

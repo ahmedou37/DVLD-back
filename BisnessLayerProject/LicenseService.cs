@@ -73,15 +73,10 @@ namespace BisnessLayerProject
                 Debug.WriteLine("no person found for this license");
                 return new List<int> { 0, 0 };
             }
-            Debug.WriteLine("reached here 1 ");
+
             if ( !license.IsActive || license.ExpirationDate < DateTime.Now || license.LicenseClass != 3) { return new List<int> { 0, 0 }; }
-            Debug.WriteLine("reached here 2 ");
 
-            if (!LicenseRepo.IsLicenseExiste(license.LicenseID)) { return new List<int> { 0, 0 }; }
-            Debug.WriteLine("reached here 3 ");
-
-            if (PersonRepo.DoesPersonHasInternationalLicenseType(license.DriverID)) { return new List<int> { 0, 0 }; }
-            Debug.WriteLine("reached here 4 ");
+            if (DriverRepo.DoesDriverHasInternationalLicense(license.DriverID)) { return new List<int> { 0, 0 }; }
 
 
             return LicenseRepo.AddInternationalLicense(license ,personID, UserService.CurrentUser.UserId );
@@ -138,7 +133,7 @@ namespace BisnessLayerProject
                 return new List<int>() { 0, 0 };
             }
             if (license.IsActive == false || license.ExpirationDate < DateTime.Now) { return new List<int>() { 0, 0 }; }
-            Debug.WriteLine("reached !");
+
             return LicenseRepo.ReplacementForDamageLicense(license, UserService.CurrentUser.UserId);
         }
 
@@ -164,13 +159,17 @@ namespace BisnessLayerProject
                 Debug.WriteLine("no license found");
                 return 0;
             }
-            if (license.IsDetained == true) { return 0; }
+            if (license.IsDetained) { return 0; }
 
-            return LicenseRepo.DetainLicense(license, UserService.CurrentUser.UserId, FineFeet);
+            return LicenseRepo.DetainLicense(licenseID, UserService.CurrentUser.UserId, FineFeet);
         }
 
-        public static int ReleaseLicense(int licenseID )
+        public static int ReleaseLicense(int detainID )
         {
+            int licenseID = LicenseRepo.GetLicenseIDByDetainedID(detainID);
+
+            Debug.WriteLine("license ID : " + licenseID);
+
             LicenseModel license = FindLicenseByID(licenseID);
             if (license.LicenseID == 0)
             {
@@ -178,14 +177,8 @@ namespace BisnessLayerProject
                 return 0;
             }
             if (!license.IsDetained) { return 0; }
-            int DetainID = LicenseRepo.GetDetainedLicenseID(license.LicenseID);
-            if (DetainID==0)
-            {
-                Debug.WriteLine("no detainID found");
-                return 0;
-            }
 
-            return LicenseRepo.ReleaseLicense(DetainID , license, UserService.CurrentUser.UserId);
+            return LicenseRepo.ReleaseLicense(detainID,licenseID, UserService.CurrentUser.UserId);
         }
 
         public static List<DetainedLicenseModel> FindAllDetainedLicenses()
@@ -203,6 +196,8 @@ namespace BisnessLayerProject
 
             return LicenseRepo.FindDetainedLicenseByLicenseID(licenseID);
         }
+
+        //license classes
         public static List<licenseClass> getAllLicenseClasses()
         {
 

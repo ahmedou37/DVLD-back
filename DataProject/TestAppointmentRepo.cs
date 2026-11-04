@@ -149,33 +149,12 @@ namespace DataProject
 
             SqlConnection connection = new SqlConnection(connectString);
 
-            string query;
-            //if (appointment.RetakeTestApplicationID == 0)
-            //{
-              query = @"UPDATE TestAppointments SET AppointmentDate = @AppointmentDate WHERE TestAppointmentID = @ID";
+            string query = @"UPDATE TestAppointments SET AppointmentDate = @AppointmentDate WHERE TestAppointmentID = @ID";
 
-            //} else
-            //{
-            //    query = @"UPDATE TestAppointments 
-            //                    SET TestTypeID = @TestTypeID, 
-            //                        LocalDrivingLicenseApplicationID = @LocalDrivingLicenseApplicationID, 
-            //                        AppointmentDate = @AppointmentDate, 
-            //                        PaidFees = @PaidFees, 
-            //                        CreatedByUserId = @CreatedByUserId, 
-            //                        IsLocked = @IsLocked, 
-            //                        RetakeTestApplicationID = @RetakeTestApplicationID 
-            //                    WHERE TestAppointmentID = @ID";
-
-            //}
-            SqlCommand command = new SqlCommand(query, connection);
-        //    command.Parameters.AddWithValue("@TestTypeID", appointment.TestTypeID);
-        //    command.Parameters.AddWithValue("@LocalDrivingLicenseApplicationID", appointment.LocalDrivingLicenseApplicationID);
-              command.Parameters.AddWithValue("@AppointmentDate", appointmentDate);
-        //    command.Parameters.AddWithValue("@PaidFees", appointment.PaidFees);
-        //    command.Parameters.AddWithValue("@CreatedByUserId", appointment.CreatedByUserId);
-        //    command.Parameters.AddWithValue("@IsLocked", appointment.IsLocked);
-        //    command.Parameters.AddWithValue("@RetakeTestApplicationID", appointment.RetakeTestApplicationID);
-              command.Parameters.AddWithValue("@ID",id);
+     
+             SqlCommand command = new SqlCommand(query, connection);
+             command.Parameters.AddWithValue("@AppointmentDate", appointmentDate);
+             command.Parameters.AddWithValue("@ID",id);
 
             try
             {
@@ -458,7 +437,6 @@ namespace DataProject
             SqlConnection connection = new SqlConnection(connectString);
             SqlTransaction transaction = null;
 
-            //the appointment should be unlocked
             try
             {
                 connection.Open();
@@ -520,8 +498,6 @@ namespace DataProject
             bool isAdded = false;
             SqlConnection connection = new SqlConnection(connectString);
             SqlTransaction transaction = null;
-
-          //  if (PersonRepo.DoesPersoneAlreadyHadLDAppType(PersoneID, app.LicenseClassID, connection)) { return false; }
 
 
             try
@@ -586,7 +562,6 @@ namespace DataProject
                 connection = new SqlConnection(connectString);
             }
 
-            //string appointmentQuery = "select TestTypeID from TestAppointments where TestAppointmentID = @TestAppointmentID;";
             string LocalDLQuery = "select TestsPassed from LocalDrivingLicenseApplications where LocalDrivingLicenseApplicationID = @LocalDrivingLicenseApplicationID;";
 
             SqlCommand LocalDLCommand = new SqlCommand(LocalDLQuery, connection);
@@ -683,7 +658,6 @@ namespace DataProject
                 connection = new SqlConnection(connectString);
             }
 
-            //string appointmentQuery = "select TestTypeID from TestAppointments where TestAppointmentID = @TestAppointmentID;";
             string LocalDLQuery = @"select count(*) FROM TestAppointments WHERE LocalDrivingLicenseApplicationID = @LocalDrivingLicenseApplicationID
                                   and IsLocked=1 and TestTypeID=@TestTypeID";
 

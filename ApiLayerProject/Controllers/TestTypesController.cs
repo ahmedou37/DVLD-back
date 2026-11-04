@@ -25,7 +25,6 @@ namespace ApiLayerProject
 
         public IHttpActionResult Put(int id, [FromBody] testType testType)
         {
-            Debug.WriteLine("callleeed ...: ");
             if (id < 1) { return BadRequest(); }
             bool isUpdated = TestTypesService.UpdateTestType(id, testType);
             return Ok(isUpdated);

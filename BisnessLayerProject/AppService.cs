@@ -54,16 +54,12 @@ namespace BisnessLayerProject
 
         public static bool DeleteLocalDLApp(int id)
         {
-            if (id <= 0) { return false; }
-            ;
             return AppRepo.DeleteLocalDLApp(id);
         }
         
 
         public static bool CheckLocalApp(LocalDLApp app)
         {
-            Debug.WriteLine(app.LicenseClassID);
-            Debug.WriteLine(app.TestsPassed);
             return !( app.LicenseClassID <= 0 || app.LicenseClassID > 7 ||app.TestsPassed <0 || app.TestsPassed > 3);
         }
 
@@ -93,10 +89,7 @@ namespace BisnessLayerProject
             ;
             return AppRepo.IsLocalDLAppExiste(id);
         }
-       
-        
-        
-        
+      
         
         
         public static bool DoesPersoneAlreadyHadLDAppType(int personID , int licenseClassID )

@@ -3,9 +3,6 @@
   <Project Path="BisnessLayerProject/BisnessLayerProject.csproj" Id="f1d4fed6-4dc2-4fb0-80c3-906041f7d828">
     <BuildType Project="Debug" />
   </Project>
-  <Project Path="ConsoleApp1/ConsoleApp1.csproj" Id="b3b1859a-af87-4f25-b339-3a7bc8bf9d80">
-    <BuildType Project="Debug" />
-  </Project>
   <Project Path="DataProject/DataProject.csproj" Id="caeb2941-c892-46e3-aee9-db91166981b9">
     <BuildType Project="Debug" />
   </Project>

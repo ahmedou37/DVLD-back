@@ -26,15 +26,14 @@ namespace ApiLayerProject.Controllers
 
         // POST api/<controller>
         [HttpPost]
-        //[Route("add")]
         public IHttpActionResult AddLocalDLApp([FromBody] LocalDLApp app )
         {                           
             if (!ModelState.IsValid) { return BadRequest(); }
         
-            if (AppService.DoesPersoneAlreadyHadLDAppType(app.PersonID,app.LicenseClassID))
-            { 
-                return BadRequest("Peron Already has Application of this class");
-            }
+            //if (AppService.DoesPersoneAlreadyHadLDAppType(app.PersonID,app.LicenseClassID))
+            //{ 
+            //    return BadRequest("Peron Already has Application of this class");
+            //}
             int appID = AppService.AddLocalDLApp(app);
             if(appID == 0) { return InternalServerError(); };
             return Ok(appID);
@@ -52,7 +51,6 @@ namespace ApiLayerProject.Controllers
 
 
         // DELETE api/<controller>/5
-        //not found , ok , bad
         public IHttpActionResult Delete(int id)
         {
             if (id < 1) { return BadRequest(); }

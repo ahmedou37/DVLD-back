@@ -1,6 +1,7 @@
 ﻿using DataProject;
 using ModelProject;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace BisnessLayerProject
 {
@@ -18,6 +19,12 @@ namespace BisnessLayerProject
 
         public static int AddDriver(int PersonID)
         {
+            if (DriverRepo.isPersonAlreadyDriver(PersonID))
+            {
+                Debug.WriteLine("person already a driver ");
+                return 0;
+            }
+
             return DriverRepo.AddDriver(PersonID, UserService.CurrentUser.UserId);
         }
 

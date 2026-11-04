@@ -48,7 +48,6 @@ namespace ApiLayerProject.Controllers
 
 
         // DELETE api/<controller>/5
-        //not found , ok , bad
         public IHttpActionResult Delete(int id)
         {
             if (id<1){ return BadRequest(); }
@@ -62,6 +61,13 @@ namespace ApiLayerProject.Controllers
         public IHttpActionResult getCurrentUser()
         {
             return Ok(UserService.CurrentUser);
+        }
+
+        [Route("api/users/isUserNameExiste")]
+        [HttpGet]
+        public IHttpActionResult IsUserNameExiste([FromUri] string username)
+        {
+            return Ok(UserService.IsUserNameExiste(username));
         }
 
         [Route("api/users/login")]

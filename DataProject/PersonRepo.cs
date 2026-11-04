@@ -279,35 +279,6 @@ namespace DataProject
 
         }
 
-        public static bool DoesPersonHasInternationalLicenseType(int PersonID)
-        {
-            bool IsFound = false;
-
-            SqlConnection connection = new SqlConnection(connectString);
-            string query = @"Select 1 FROM InternationalLicense WHERE DriverID = @PersonID ";
-
-            SqlCommand sqlCommand = new SqlCommand(query, connection);
-
-            sqlCommand.Parameters.AddWithValue("@PersonID", PersonID);
-
-            try
-            {
-                connection.Open();
-                SqlDataReader reader = sqlCommand.ExecuteReader();
-                if (reader.Read())
-                {
-                    IsFound = true;
-                }
-                connection.Close();
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine("error :" + e.Message);
-            }
-            return IsFound;
-
-        }
-
 
         public static int FindPersonIDByLocalDLApp(int id)
         {

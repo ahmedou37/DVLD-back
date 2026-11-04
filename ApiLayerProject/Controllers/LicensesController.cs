@@ -50,7 +50,6 @@ namespace ApiLayerProject.Controllers
         [HttpGet]
         public IHttpActionResult FindLicenseByAppID(int appID)
         {
-            Debug.WriteLine("callled");
             if (appID < 1) { return BadRequest(); }
 
             LicenseModel license = LicenseService.FindLicenseByAppID(appID);
@@ -62,7 +61,6 @@ namespace ApiLayerProject.Controllers
         [HttpGet]
         public IHttpActionResult FindLicenseByLocalDLAppID(int appID)
         {
-            Debug.WriteLine("callled");
             if (appID < 1) { return BadRequest(); }
             
             LicenseModel license = LicenseService.FindLicenseByLocalDLAppID(appID);
@@ -244,13 +242,14 @@ namespace ApiLayerProject.Controllers
 
         [Route("api/licenses/release")]
         [HttpPost]
-        public IHttpActionResult ReleaseLicense([FromUri] int licenseID)
+        public IHttpActionResult ReleaseLicense([FromUri] int detainID)
         {
-            if (licenseID < 1) { return BadRequest(); }
+            Debug.WriteLine("called controller 1 "+detainID);
+            if (detainID < 1) { return BadRequest(); }
 
-            int detainID = LicenseService.ReleaseLicense(licenseID);
+            int releaseAppID = LicenseService.ReleaseLicense(detainID);
 
-            if (detainID==0)
+            if (releaseAppID==0)
                 return InternalServerError();
             return Ok(detainID);
         }
@@ -267,7 +266,6 @@ namespace ApiLayerProject.Controllers
         [HttpGet]
         public IHttpActionResult FindDetainedLicenseByID(int detainID)
         {
-            Debug.WriteLine("called here ");
             return Ok(LicenseService.FindDetainedLicenseByID(detainID));
         }
 
@@ -275,7 +273,6 @@ namespace ApiLayerProject.Controllers
         [HttpGet]
         public IHttpActionResult FindDetainedLicenseByLicenseID(int licenseID)
         {
-            Debug.WriteLine("called here ");
             return Ok(LicenseService.FindDetainedLicenseByLicenseID(licenseID));
         }
         
