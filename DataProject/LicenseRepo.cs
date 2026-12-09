@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Configuration;
 using System.Data;
 using System.Data.Common;
 using System.Data.SqlClient;
@@ -12,7 +13,7 @@ namespace DataProject
 {
     public class LicenseRepo
     {
-        private static string connectString = "Server=.;Database=DVLD;User Id=sa;Password=sa123456";
+        private static string connectString = ConfigurationManager.ConnectionStrings["DBConnection"].ConnectionString;
 
 
         public static int AddLocalLicense(LocalDLApp app , int createdBy, string Notes = null)
@@ -1275,13 +1276,16 @@ namespace DataProject
 
 
         //getdetained licenses 
-        public static List<DetainedLicenseModel> FindAllDetainedLicenses()
+        public static List<DetainedLicenseDTO> FindAllDetainedLicenses()
         {
             SqlConnection connection = new SqlConnection(connectString);
-            string query = "SELECT * FROM DetainedLicenses";
+            string query = @"SELECT dl.*,FullName=p.FirstName+' '+p.LastName,p.NationalNo,p.PersonID
+                            FROM DetainedLicenses dl inner join Licenses l 
+                            on dl.LicenseID=l.LicenseID inner join Drivers d on d.DriverID=l.DriverID 
+                            inner join People p on d.PersonID=p.PersonID;";
 
             SqlCommand sqlCommand = new SqlCommand(query, connection);
-            List<DetainedLicenseModel> DetainedLicenses = new List<DetainedLicenseModel>();
+            List<DetainedLicenseDTO> DetainedLicenses = new List<DetainedLicenseDTO>();
 
             try
             {
@@ -1290,7 +1294,7 @@ namespace DataProject
 
                 while (reader.Read())
                 {
-                    DetainedLicenseModel DetainedLicense = new DetainedLicenseModel(
+                    DetainedLicenseDTO DetainedLicense = new DetainedLicenseDTO(
                         (int)reader["DetainID"],
                         (int)reader["LicenseID"],
                         (DateTime)reader["DetainDate"],
@@ -1299,7 +1303,9 @@ namespace DataProject
                         (bool)reader["IsReleased"],
                         reader["ReleaseDate"] == DBNull.Value ? (DateTime?)null : (DateTime)reader["ReleaseDate"],
                         reader["ReleasedByUserID"] == DBNull.Value ? (int?)null : (int)reader["ReleasedByUserID"],
-                        reader["ReleaseApplicationID"] == DBNull.Value ? (int?)null : (int)reader["ReleaseApplicationID"]
+                        reader["ReleaseApplicationID"] == DBNull.Value ? (int?)null : (int)reader["ReleaseApplicationID"],
+                        (string)reader["FullName"],
+                        (string)reader["NationalNo"]
                     );
 
                     DetainedLicenses.Add(DetainedLicense);

@@ -2,16 +2,18 @@
 using ModelProject;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Security.Claims;
 using System.Web.Http;
 
 namespace ApiLayerProject.Controllers
 {
-    public class LocalDLAppsController : ApiController
+    public class LocalDLAppsController : BaseController
     {
-        public List<LocalDLApp> Get()
+        public List<LocalDLAppDTO> Get()
         {
             return AppService.FindAllLocalDLApps();
         }
@@ -27,14 +29,19 @@ namespace ApiLayerProject.Controllers
         // POST api/<controller>
         [HttpPost]
         public IHttpActionResult AddLocalDLApp([FromBody] LocalDLApp app )
-        {                           
-            if (!ModelState.IsValid) { return BadRequest(); }
-        
-            //if (AppService.DoesPersoneAlreadyHadLDAppType(app.PersonID,app.LicenseClassID))
-            //{ 
-            //    return BadRequest("Peron Already has Application of this class");
-            //}
-            int appID = AppService.AddLocalDLApp(app);
+        {
+            if (AppService.DoesPersoneAlreadyHadLDAppType(app.PersonID, app.LicenseClassID))
+            {
+                return BadRequest("Peron Already Has An Active Application of this class");
+            }
+            if (AppService.DoesPersonHasActiveLicenseType(app.PersonID, app.LicenseClassID))
+            {
+                return BadRequest("Person Already Has An Active License of this class");
+            }
+            int userID = CurrentUserId;
+            if (userID == 0) return Unauthorized();
+
+            int appID = AppService.AddLocalDLApp(app,userID);
             if(appID == 0) { return InternalServerError(); };
             return Ok(appID);
         }
@@ -55,6 +62,7 @@ namespace ApiLayerProject.Controllers
         {
             if (id < 1) { return BadRequest(); }
             if (!AppService.IsLocalDLAppExiste(id)) { return NotFound(); }
+            if (AppService.DoesLocalDLAppHasAppointment(id)) { return BadRequest(); }
 
             return Ok(AppService.DeleteLocalDLApp(id));
         }
@@ -75,6 +83,15 @@ namespace ApiLayerProject.Controllers
         public IHttpActionResult FindByLicenseClassID([FromUri] int personID, [FromUri] int classTypeID)
         {
             return Ok(AppService.DoesPersoneAlreadyHadLDAppType(personID,classTypeID));
+        }
+
+        [HttpGet]
+        [Route("api/localDLApps/doesAppHasAppointments/{localDLAppID:int}")]
+        public IHttpActionResult DoesLocalDLAppHasAppointment(int localDLAppID)
+        {
+            if (localDLAppID < 1) { return BadRequest(); }
+
+            return Ok(AppService.DoesLocalDLAppHasAppointment(localDLAppID));
         }
 
     }

@@ -1,6 +1,7 @@
 ﻿using ModelProject;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data.SqlClient;
 using System.Diagnostics;
 
@@ -9,7 +10,7 @@ namespace DataProject
 {
     public class TestAppointmentRepo
     {
-        private static string connectString = "Server=.;Database=DVLD;User Id=sa;Password=sa123456";
+        private static string connectString = ConfigurationManager.ConnectionStrings["DBConnection"].ConnectionString;
 
         public static List<TestAppointment> FindAllTestAppointments()
         {

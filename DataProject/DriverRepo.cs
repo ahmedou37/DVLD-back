@@ -1,6 +1,7 @@
 ﻿using ModelProject;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
@@ -11,27 +12,31 @@ namespace DataProject
 {
     public class DriverRepo
     {
-        private static string connectString = "Server=.;Database=DVLD;User Id=sa;Password=sa123456";
+        private static string connectString = ConfigurationManager.ConnectionStrings["DBConnection"].ConnectionString;
 
-        public static List<DriverModel> FindAllDrivers()
+
+        public static List<DriverDTO> FindAllDrivers()
         {
             SqlConnection connection = new SqlConnection(connectString);
-            string query = "SELECT * FROM Drivers";
+            string query = @"SELECT d.*,FullName=p.FirstName+' '+p.LastName,p.NationalNo
+                            FROM Drivers d inner join People p on d.PersonID=p.PersonID;";
 
             SqlCommand sqlCommand = new SqlCommand(query, connection);
-            List<DriverModel> Drivers = new List<DriverModel>();
+            List<DriverDTO> Drivers = new List<DriverDTO>();
             try
             {
                 connection.Open();
                 SqlDataReader reader = sqlCommand.ExecuteReader();
                 while (reader.Read())
                 {
-                    DriverModel Driver = new DriverModel(
+                    DriverDTO Driver = new DriverDTO(
                                             (int)reader["DriverID"],
                                             (int)reader["PersonID"],
                                             (int)reader["CreatedByUserID"],
                                             (DateTime)reader["CreatedDate"],
-                                            (int)reader["ActiveLicenses"]
+                                            (int)reader["ActiveLicenses"],
+                                            (string)reader["FullName"],
+                                            (string)reader["NationalNo"]
                                         );
                     Drivers.Add(Driver);
                 }

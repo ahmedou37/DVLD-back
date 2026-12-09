@@ -10,16 +10,17 @@ namespace BisnessLayerProject
 
     public class UserService
     {
-
-        public static User CurrentUser = new User(1,"MY","1111",true,1);
-
-        public static List<User> FindAllUsers()
+        public static List<UserDTO> FindAllUsers()
         {
             return UserRepo.FindAllUsers();
         }
         public static User FindByID(int id)
         {
             return UserRepo.FindByID(id);
+        }
+        public static UserDTO FindUserDTOByID(int id)
+        {
+            return UserRepo.FindUserDTOByID(id);
         }
         public static User FindByUserName(string UserName)
         {
@@ -83,17 +84,6 @@ namespace BisnessLayerProject
             return UserRepo.IsUserNameExiste(username);
         }
 
-        public static bool login(LoginDto login)
-        {
-            User user = FindByUserName(login.UserName);
-            if (user.UserId == 0) { return false; }
-            if (user.Password == login.Password&& user.isActive == true)
-            {
-                CurrentUser = user;
-                return true;
-            }
-            return false; ;
-        }
 
         public static bool checkPassword(int id , string password)
         {
@@ -106,9 +96,6 @@ namespace BisnessLayerProject
             return false; ;
         }
 
-        public static void Logout()
-        {
-            CurrentUser = new User();
-        }
+        
     }
 }

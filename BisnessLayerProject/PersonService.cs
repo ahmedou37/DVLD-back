@@ -15,7 +15,12 @@ namespace BisnessLayerProject
         public static Person FindByID(int id)
         {
             return PersonRepo.FindByID(id);
-        }   
+        }
+
+        public static Person FindByDetainLicenseID(int detainID)
+        {
+            return PersonRepo.FindByDetainLicenseID(detainID);
+        }
 
         public static int AddPerson(Person person)
         {

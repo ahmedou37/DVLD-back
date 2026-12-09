@@ -1,6 +1,7 @@
 ﻿using ModelProject;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
@@ -10,8 +11,8 @@ namespace DataProject
 {
     public class CountriesRepo
     {
+        private static string connectString = ConfigurationManager.ConnectionStrings["DBConnection"].ConnectionString;
 
-        private static string connectString = "Server=.;Database=DVLD;User Id=sa;Password=sa123456";
 
         public static List<Country> getAllCountries()
         {

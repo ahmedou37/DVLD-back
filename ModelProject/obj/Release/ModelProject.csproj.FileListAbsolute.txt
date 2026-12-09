@@ -1,6 +1,0 @@
-C:\documents\course19\Solution1\ModelProject\bin\Release\ModelProject.dll
-C:\documents\course19\Solution1\ModelProject\bin\Release\ModelProject.pdb
-C:\documents\course19\Solution1\ModelProject\obj\Release\ModelProject.csproj.AssemblyReference.cache
-C:\documents\course19\Solution1\ModelProject\obj\Release\ModelProject.csproj.CoreCompileInputs.cache
-C:\documents\course19\Solution1\ModelProject\obj\Release\ModelProject.dll
-C:\documents\course19\Solution1\ModelProject\obj\Release\ModelProject.pdb

@@ -24,6 +24,7 @@ namespace ApiLayerProject
             return Ok(AppTypesService.FindByID(id));
         }
 
+        [MyAuthorize(Roles = "admin")]
         public IHttpActionResult Put(int id, [FromBody] AppType appType)
         {
             Debug.WriteLine("callleeed ...: " );

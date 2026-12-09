@@ -5,13 +5,15 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Configuration;
+using System.Diagnostics;
 
 namespace DataProject
 {
     public class PersonRepo
     {
 
-        private static string connectString = "Server=.;Database=DVLD;User Id=sa;Password=sa123456";
+        private static string connectString =ConfigurationManager.ConnectionStrings["DBConnection"].ConnectionString;
 
         public static List<Person> FindAllPeople()
         {
@@ -249,17 +251,18 @@ namespace DataProject
             return isFound;
         }
 
-        public static bool DoesPersonHasLicenseType(int PersonID, LicenseClass licenseClass)
+        public static bool DoesPersonHasActiveLicenseType(int PersonID, int licenseClassID)
         {
             bool IsFound = false;
 
             SqlConnection connection = new SqlConnection(connectString);
-            string query = "Select top 1 1 FROM Licenses l inner join Drivers d on d.DriverID=l.DriverID where d.PersonID=@PersonID and l.LicenseClass=@licenseClass;";
+            string query = @"Select top 1 1 FROM Licenses l inner join Drivers d on d.DriverID=l.DriverID where d.PersonID=@PersonID 
+                and l.LicenseClass=@licenseClass and l.IsActive=1;";
 
             SqlCommand sqlCommand = new SqlCommand(query, connection);
 
             sqlCommand.Parameters.AddWithValue("@PersonID", PersonID);
-            sqlCommand.Parameters.AddWithValue("@licenseClass", (int)licenseClass);
+            sqlCommand.Parameters.AddWithValue("@licenseClass", licenseClassID);
 
             try
             {
@@ -336,6 +339,46 @@ namespace DataProject
                 Console.WriteLine("Error: " + e.Message);
             }
             return isFound;
+        }
+
+
+        public static Person FindByDetainLicenseID(int detainID)
+        {
+            SqlConnection connection = new SqlConnection(connectString);
+
+            string query = @"select p.* from DetainedLicenses dl inner join Licenses l 
+                                on dl.LicenseID=l.LicenseID inner join Drivers d on d.DriverID=l.DriverID 
+                                inner join People p on d.PersonID=p.PersonID
+                                where dl.DetainID=@detainID";
+
+            SqlCommand sqlCommand = new SqlCommand(query, connection);
+
+            sqlCommand.Parameters.AddWithValue("@detainID", detainID);
+            Person Person = new Person();
+            try
+            {
+                connection.Open();
+                SqlDataReader reader = sqlCommand.ExecuteReader();
+                if (reader.Read())
+                {
+                    Person = new Person(
+                                        (int)reader["PersonID"],
+                                        (string)reader["NationalNo"],
+                                        (string)reader["FirstName"],
+                                        (string)reader["LastName"],
+                                        (DateTime)reader["DateOfBirth"],
+                                        (byte)reader["Gendor"],
+                                        (int)reader["NationalityCountryID"]
+                                    );
+                }
+                reader.Close();
+                connection.Close();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("error :" + e.Message);
+            }
+            return Person;
         }
     }
 }

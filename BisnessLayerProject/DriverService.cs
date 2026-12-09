@@ -7,7 +7,7 @@ namespace BisnessLayerProject
 {
     public class DriverService
     {
-        public static List<DriverModel> FindAllDrivers()
+        public static List<DriverDTO> FindAllDrivers()
         {
             return DriverRepo.FindAllDrivers();
         }
@@ -17,7 +17,7 @@ namespace BisnessLayerProject
             return DriverRepo.FindDriverByID(id);
         }
 
-        public static int AddDriver(int PersonID)
+        public static int AddDriver(int PersonID,int CreatedBy)
         {
             if (DriverRepo.isPersonAlreadyDriver(PersonID))
             {
@@ -25,7 +25,7 @@ namespace BisnessLayerProject
                 return 0;
             }
 
-            return DriverRepo.AddDriver(PersonID, UserService.CurrentUser.UserId);
+            return DriverRepo.AddDriver(PersonID, CreatedBy);
         }
 
         public static int getDriverIDByPersonID(int PersonID)

@@ -23,6 +23,7 @@ namespace ApiLayerProject
             return Ok(TestTypesService.FindByID(id));
         }
 
+        [MyAuthorize(Roles = "admin")]
         public IHttpActionResult Put(int id, [FromBody] testType testType)
         {
             if (id < 1) { return BadRequest(); }

@@ -28,7 +28,7 @@ namespace BisnessLayerProject
             return AppRepo.SetAppStatusToCancelled(id);
         }
 
-        public static List<LocalDLApp> FindAllLocalDLApps()
+        public static List<LocalDLAppDTO> FindAllLocalDLApps()
         {
             return AppRepo.FindAllLocalDLApps();
         }
@@ -38,18 +38,13 @@ namespace BisnessLayerProject
             return AppRepo.FindLocalDLAppByID(id);
         }
 
-        public static int AddLocalDLApp(LocalDLApp app )
+        public static int AddLocalDLApp(LocalDLApp app ,int userID)
         {
             if ((!CheckLocalApp(app))|| app.PersonID <1) {  return 0; }
             if (!PersonRepo.IsPersonExiste(app.PersonID)) { return 0; }
             if (DoesPersoneAlreadyHadLDAppType(app.PersonID,app.LicenseClassID)) { return 0; }
-            if (UserService.CurrentUser.UserId == 0)
-            {
-                Debug.WriteLine("no login user");
-                return 0;
-            }
                 
-            return AppRepo.AddLocalDLApp(app , UserService.CurrentUser.UserId);
+            return AppRepo.AddLocalDLApp(app , userID);
         }
 
         public static bool DeleteLocalDLApp(int id)
@@ -86,19 +81,26 @@ namespace BisnessLayerProject
         public static bool IsLocalDLAppExiste(int id)
         {
             if (id <= 0) { return false; }
-            ;
+            
             return AppRepo.IsLocalDLAppExiste(id);
         }
-      
-        
-        
+
+        public static bool DoesLocalDLAppHasAppointment(int id)
+        {
+            if (id <= 0) { return false; }
+
+        return AppRepo.DoesLocalDLAppHasAppointment(id);
+        }
+
+
+
         public static bool DoesPersoneAlreadyHadLDAppType(int personID , int licenseClassID )
         {
             return PersonRepo.DoesPersoneAlreadyHadLDAppTypeNotCancelled(personID, licenseClassID) ;
         }
-        public static bool DoesPersonHasLicenseType(LocalDLApp app)
+        public static bool DoesPersonHasActiveLicenseType(int PersonID , int LicenseClassID)
         {
-            return PersonRepo.DoesPersonHasLicenseType(app.PersonID, (LicenseClass)app.LicenseClassID);
+            return PersonRepo.DoesPersonHasActiveLicenseType(PersonID,LicenseClassID);
         }
         
 

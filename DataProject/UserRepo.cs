@@ -3,29 +3,31 @@ using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Diagnostics;
+using System.Configuration;
 
 namespace DataProject
 {
     public class UserRepo
     {
 
-        private static string connectString = "Server=.;Database=DVLD;User Id=sa;Password=sa123456";
+        private static string connectString = ConfigurationManager.ConnectionStrings["DBConnection"].ConnectionString;
 
-        public static List<User> FindAllUsers()
+        public static List<UserDTO> FindAllUsers()
         {
 
             SqlConnection connection = new SqlConnection(connectString);
-            string query = "SELECT * FROM Users";
+            string query = @"SELECT UserID,u.PersonID,UserName,IsActive,Role,FullName=p.FirstName+' '+p.LastName FROM Users u
+                        inner join People p on u.PersonID=p.PersonID";
 
             SqlCommand sqlCommand = new SqlCommand(query, connection);
-            List<User> users = new List<User>();
+            List<UserDTO> users = new List<UserDTO>();
             try
             {
                 connection.Open();
                 SqlDataReader reader = sqlCommand.ExecuteReader();
                 while (reader.Read())
                 {
-                    User user = new User((int)reader["UserID"], (string)reader["UserName"], (string)reader["Password"], (bool)reader["IsActive"] , (int)reader["PersonID"]);
+                    UserDTO user = new UserDTO((int)reader["UserID"], (string)reader["UserName"],(bool)reader["IsActive"] , (int)reader["PersonID"], (short)reader["Role"], (string)reader["FullName"]);
                     users.Add(user);
                 }
                 reader.Close();
@@ -54,7 +56,7 @@ namespace DataProject
                 SqlDataReader reader = sqlCommand.ExecuteReader();
                 if (reader.Read())
                 {
-                    user = new User((int)reader["userID"], (string)reader["UserName"], (string)reader["Password"], (bool)reader["IsActive"], (int)reader["PersonID"]);
+                    user = new User((int)reader["userID"], (string)reader["UserName"], (string)reader["Password"], (bool)reader["IsActive"], (int)reader["PersonID"], (short)reader["Role"]);
                     reader.Close();
                 }
                 connection.Close();
@@ -64,6 +66,35 @@ namespace DataProject
             }
             return user;
         }
+
+        public static UserDTO FindUserDTOByID(int id)
+        {
+
+            SqlConnection connection = new SqlConnection(connectString);
+            string query = "SELECT * FROM Users WHERE userID = @id";
+
+            SqlCommand sqlCommand = new SqlCommand(query, connection);
+
+            sqlCommand.Parameters.AddWithValue("@id", id);
+            UserDTO user = new UserDTO();
+            try
+            {
+                connection.Open();
+                SqlDataReader reader = sqlCommand.ExecuteReader();
+                if (reader.Read())
+                {
+                    user = new UserDTO((int)reader["userID"], (string)reader["UserName"], (bool)reader["IsActive"], (int)reader["PersonID"], (short)reader["Role"]);
+                    reader.Close();
+                }
+                connection.Close();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("error :" + e.Message);
+            }
+            return user;
+        }
+
         public static User FindByUserName(string UserName)
         {
 
@@ -80,7 +111,7 @@ namespace DataProject
                 SqlDataReader reader = sqlCommand.ExecuteReader();
                 if (reader.Read())
                 {
-                    user = new User((int)reader["userID"], (string)reader["UserName"], (string)reader["Password"], (bool)reader["IsActive"], (int)reader["PersonID"]);
+                    user = new User((int)reader["userID"], (string)reader["UserName"], (string)reader["Password"], (bool)reader["IsActive"], (int)reader["PersonID"], (short)reader["Role"]);
                     reader.Close();
                 }
                 connection.Close();
@@ -96,7 +127,7 @@ namespace DataProject
         {
             int id = 0;
             SqlConnection connection = new SqlConnection(connectString);
-            string query = "INSERT INTO Users (UserName ,Password ,IsActive ,PersonID) values (@UserName,@Password ,@IsActive ,@PersoneID); select SCOPE_IDENTITY();";
+            string query = "INSERT INTO Users (UserName ,Password ,IsActive ,PersonID ) values (@UserName,@Password ,@IsActive ,@PersoneID); select SCOPE_IDENTITY();";
 
             SqlCommand sqlCommand = new SqlCommand(query, connection);
 
@@ -104,6 +135,7 @@ namespace DataProject
             sqlCommand.Parameters.AddWithValue("@Password", user.Password);
             sqlCommand.Parameters.AddWithValue("@IsActive", user.isActive);
             sqlCommand.Parameters.AddWithValue("@PersoneID", user.PersonID);
+            //sqlCommand.Parameters.AddWithValue("@Role", user.Role);
 
             try
             {

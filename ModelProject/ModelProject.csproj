@@ -46,22 +46,25 @@
     <Compile Include="Country.cs" />
     <Compile Include="DetainedLicense.cs" />
     <Compile Include="Driver.cs" />
-    <Compile Include="Enums.cs" />
+    <Compile Include="DTOs\RequestDTOs\ChangePasswordRequest.cs" />
+    <Compile Include="DTOs\EntityDTOs\DetainedLicenseDTO.cs" />
+    <Compile Include="DTOs\EntityDTOs\DriverDTO.cs" />
+    <Compile Include="DTOs\EntityDTOs\LocalDLAppDTO.cs" />
+    <Compile Include="RefreshToken.cs" />
+    <Compile Include="DTOs\RequestDTOs\TokenResponse.cs" />
+    <Compile Include="DTOs\EntityDTOs\UserDTO.cs" />
     <Compile Include="InternationlLicense.cs" />
     <Compile Include="LicenceClass.cs" />
     <Compile Include="License.cs" />
     <Compile Include="LicenseClass.cs" />
     <Compile Include="LocalDLApp.cs" />
-    <Compile Include="LoginDto.cs" />
+    <Compile Include="DTOs\RequestDTOs\LoginRequest.cs" />
     <Compile Include="Person.cs" />
     <Compile Include="TestAppointment.cs" />
     <Compile Include="TestType.cs" />
     <Compile Include="User.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Entities\" />
-    <Folder Include="Eums\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

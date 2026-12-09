@@ -1,6 +1,7 @@
 ﻿using BisnessLayerProject;
 using ModelProject;
 using System.Collections.Generic;
+using System.Security.Claims;
 using System.Web.Http;
 
 namespace ApiLayerProject.Controllers
@@ -25,9 +26,12 @@ namespace ApiLayerProject.Controllers
         [HttpPost]
         public IHttpActionResult AddDriver([FromUri] int personID)
         {
-            if (!ModelState.IsValid) { return BadRequest(); }
+            var principal = User as ClaimsPrincipal;
+            var idClaim = principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(idClaim, out int userID))
+                return Unauthorized();
 
-            int driverID = DriverService.AddDriver(personID);
+            int driverID = DriverService.AddDriver(personID,userID);
             if (driverID == 0) { return InternalServerError(); }
 
             return Ok(driverID);

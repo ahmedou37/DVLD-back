@@ -3,6 +3,7 @@ using ModelProject;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Diagnostics;
@@ -11,7 +12,7 @@ namespace DataProject
 {
     public class AppRepo
     {
-        private static string connectString = "Server=.;Database=DVLD;User Id=sa;Password=sa123456";
+        private static string connectString = ConfigurationManager.ConnectionStrings["DBConnection"].ConnectionString;
 
 
         public static List<Application> FindAllApplications()
@@ -88,12 +89,15 @@ namespace DataProject
 
 
         //local
-        public static List<LocalDLApp> FindAllLocalDLApps()
+        public static List<LocalDLAppDTO> FindAllLocalDLApps()
         {
-            List<LocalDLApp> localDLApps = new List<LocalDLApp>();
+            List<LocalDLAppDTO> localDLApps = new List<LocalDLAppDTO>();
 
             SqlConnection connection = new SqlConnection(connectString);
-            string query = "SELECT * FROM LocalDrivingLicenseApplications";
+            string query = @"SELECT l.*,FullName=p.FirstName+' '+p.LastName,p.NationalNo,a.ApplicationDate,a.ApplicationStatus
+                            FROM LocalDrivingLicenseApplications l
+                            inner join People p on l.PersonID=p.PersonID
+                            inner join Applications a on a.ApplicationID=l.ApplicationID;";
             SqlCommand command = new SqlCommand(query, connection);
 
             try
@@ -102,12 +106,16 @@ namespace DataProject
                 SqlDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
-                    LocalDLApp app = new LocalDLApp(
+                    LocalDLAppDTO app = new LocalDLAppDTO(
                         (int)reader["LocalDrivingLicenseApplicationID"],
                         (int)reader["LicenseClassID"],
                         (int)reader["ApplicationID"],
                         (int)reader["TestsPassed"],
-                        (int)reader["PersonID"]
+                        (int)reader["PersonID"],
+                        (string)reader["FullName"],
+                        (string)reader["NationalNo"],
+                        (byte)reader["ApplicationStatus"],
+                        (DateTime)reader["ApplicationDate"]
                     );
                     localDLApps.Add(app);
                 }
@@ -345,6 +353,34 @@ namespace DataProject
 
             SqlConnection connection = new SqlConnection(connectString);
             string query = "Select 1 FROM LocalDrivingLicenseApplications WHERE LocalDrivingLicenseApplicationID = @LocalDLAppID";
+
+            SqlCommand sqlCommand = new SqlCommand(query, connection);
+
+            sqlCommand.Parameters.AddWithValue("@LocalDLAppID", LocalDLAppID);
+            try
+            {
+                connection.Open();
+                SqlDataReader reader = sqlCommand.ExecuteReader();
+                if (reader.Read())
+                {
+                    IsFound = true;
+                }
+                connection.Close();
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine("error :" + e.Message);
+            }
+            return IsFound;
+
+        }
+
+        public static bool DoesLocalDLAppHasAppointment(int LocalDLAppID)
+        {
+            bool IsFound = false;
+
+            SqlConnection connection = new SqlConnection(connectString);
+            string query = "Select 1 FROM TestAppointments WHERE LocalDrivingLicenseApplicationID= @LocalDLAppID";
 
             SqlCommand sqlCommand = new SqlCommand(query, connection);
 

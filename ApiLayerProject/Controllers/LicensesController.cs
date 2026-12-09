@@ -6,11 +6,12 @@ using System.Diagnostics;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Security.Claims;
 using System.Web.Http;
 
 namespace ApiLayerProject.Controllers
 {
-    public class LicensesController : ApiController
+    public class LicensesController : BaseController
     {
 
 
@@ -29,7 +30,11 @@ namespace ApiLayerProject.Controllers
         public IHttpActionResult AddLicense([FromUri] int localDLAppID , [FromUri] string Note = null)
         {
             if (localDLAppID < 1) { return BadRequest(); };
-            int licenseId = LicenseService.AddLicense(localDLAppID , Note);
+
+            int userID = CurrentUserId;
+            if (userID == 0) return Unauthorized();
+
+            int licenseId = LicenseService.AddLicense(localDLAppID, userID, Note);
             if (licenseId == 0) { return InternalServerError(); }
             return Ok(licenseId);
         }
@@ -126,9 +131,11 @@ namespace ApiLayerProject.Controllers
         public IHttpActionResult AddInternationalLicense([FromUri] int licenseID)
         {
             if (licenseID < 0) { return BadRequest(); }
-            // if (!ModelState.IsValid) { return BadRequest(); }
 
-            List<int> ids = LicenseService.AddInternationalLicense(licenseID);
+            int userID = CurrentUserId;
+            if (userID == 0) return Unauthorized();
+
+            List<int> ids = LicenseService.AddInternationalLicense(licenseID, userID);
             if (ids == new List<int> { 0, 0 }) { return InternalServerError(); }
 
             return Ok(ids);
@@ -193,7 +200,10 @@ namespace ApiLayerProject.Controllers
 
             if (licenseID < 1) { return BadRequest(); }
 
-            List<int> ids = LicenseService.RenewLicense(licenseID, Notes);
+            int userID = CurrentUserId;
+            if (userID == 0) return Unauthorized();
+
+            List<int> ids = LicenseService.RenewLicense(licenseID, userID, Notes);
 
             if (ids == null || ids.SequenceEqual(new List<int> { 0, 0 } ))
                 return InternalServerError();
@@ -206,7 +216,10 @@ namespace ApiLayerProject.Controllers
         {
             if (licenseID < 1) { return BadRequest(); }
 
-            List<int> ids = LicenseService.ReplacementForDamageLicense(licenseID);
+            int userID = CurrentUserId;
+            if (userID == 0) return Unauthorized();
+
+            List<int> ids = LicenseService.ReplacementForDamageLicense(licenseID, userID);
 
             if (ids == null || ids.SequenceEqual(new List<int> { 0, 0 }))
                 return InternalServerError();
@@ -219,7 +232,10 @@ namespace ApiLayerProject.Controllers
         {
             if (licenseID < 1) { return BadRequest(); }
 
-            List<int> ids = LicenseService.ReplacementForLostLicense(licenseID);
+            int userID = CurrentUserId;
+            if (userID == 0) return Unauthorized();
+
+            List<int> ids = LicenseService.ReplacementForLostLicense(licenseID,userID);
 
             if (ids == null || ids.SequenceEqual(new List<int> { 0, 0 }))
                 return InternalServerError();
@@ -232,8 +248,11 @@ namespace ApiLayerProject.Controllers
         public IHttpActionResult DetainLicense([FromUri] int licenseID , [FromUri] decimal finesFees)
         {
             if (licenseID < 1) { return BadRequest(); }
+            
+            int userID = CurrentUserId;
+            if (userID == 0) return Unauthorized();
 
-            int detainID = LicenseService.DetainLicense(licenseID , finesFees);
+            int detainID = LicenseService.DetainLicense(licenseID, userID, finesFees);
 
             if (detainID == 0)
                 return InternalServerError();
@@ -244,10 +263,12 @@ namespace ApiLayerProject.Controllers
         [HttpPost]
         public IHttpActionResult ReleaseLicense([FromUri] int detainID)
         {
-            Debug.WriteLine("called controller 1 "+detainID);
             if (detainID < 1) { return BadRequest(); }
 
-            int releaseAppID = LicenseService.ReleaseLicense(detainID);
+            int userID = CurrentUserId;
+                if (userID == 0) return Unauthorized();
+
+            int releaseAppID = LicenseService.ReleaseLicense(detainID, userID);
 
             if (releaseAppID==0)
                 return InternalServerError();
@@ -258,7 +279,6 @@ namespace ApiLayerProject.Controllers
         [HttpGet]
         public IHttpActionResult FindAllDetainedLicenses()
         {
-            Debug.WriteLine("called here ");
             return Ok(LicenseService.FindAllDetainedLicenses());
         }
 

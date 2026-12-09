@@ -1,4 +1,5 @@
-﻿using BisnessLayerProject;
+﻿using ApiLayerProject.Controllers;
+using BisnessLayerProject;
 using ModelProject;
 using System;
 using System.Collections.Generic;
@@ -7,7 +8,7 @@ using System.Web.Http;
 
 namespace ApiLayerProject
 {
-    public class TestAppointmentsController : ApiController
+    public class TestAppointmentsController : BaseController
     {
         [HttpGet]
         public List<TestAppointment> Get()
@@ -29,11 +30,6 @@ namespace ApiLayerProject
         [HttpPost]
         public IHttpActionResult AddTestAppointment([FromBody] TestAppointment appointment)
         {
-            //if (!ModelState.IsValid || !TestAppointmentService.CheckTestAppointment(appointment)) { return BadRequest(); }
-            //if (UserService.CurrentUser.UserId == 0)
-            //{
-            //    return BadRequest("no user login ");
-            //}
 
             //if (TestAppointmentService.DoesLocalDlAppContainsAppointmentType(appointment))
             //{
@@ -44,10 +40,14 @@ namespace ApiLayerProject
             //{
             //    return BadRequest("Test Appointment Type isn't valid for this Application");
             //}
+            
+            int userID = CurrentUserId;
+            if (userID == 0) return Unauthorized();
 
-            if (TestAppointmentService.AddTestAppointment(appointment) == 0) { return InternalServerError(); }
+            int appointmentID = TestAppointmentService.AddTestAppointment(appointment, userID);
+            if (appointmentID==0) { return InternalServerError(); }
 
-            return Created("api/<controller>/{appointment.appointmentID}", "appointment added");
+            return Ok(appointmentID);
         }
 
         // PUT api/<controller>/5
@@ -107,7 +107,10 @@ namespace ApiLayerProject
         {
             if (localDLAppID < 1) { return BadRequest(); }
 
-            return Ok(TestAppointmentService.DoesItHasPassedTest(localDLAppID, testTypeID));
+            int userID = CurrentUserId;
+            if (userID == 0) return Unauthorized();
+
+            return Ok(TestAppointmentService.DoesItHasPassedTest(localDLAppID, testTypeID, userID));
         }
 
         // POST api/testappointments/taketest
@@ -120,7 +123,10 @@ namespace ApiLayerProject
             // if (!ModelState.IsValid || !TestAppointmentService.CheckTestAppointment(appointment)) { return BadRequest(); }
             if (!TestAppointmentService.IsTestAppointmentExiste(appointment.TestAppointmentID)) { return NotFound(); }
 
-            int newID = TestAppointmentService.TakeTest(appointment, isPassed, Note);
+            int userID = CurrentUserId;
+            if (userID == 0) return Unauthorized();
+
+            int newID = TestAppointmentService.TakeTest(appointment, isPassed, Note, userID);
 
             if (newID == 0) { return BadRequest(); }
 
@@ -140,7 +146,10 @@ namespace ApiLayerProject
 
             if (PersonID < 1 || TestAppointmentID < 1) { return BadRequest(); }
 
-            int newID = TestAppointmentService.RetakeTest(TestAppointmentID, PersonID , appointmentDate);
+            int userID = CurrentUserId;
+            if (userID == 0) return Unauthorized();
+
+            int newID = TestAppointmentService.RetakeTest(TestAppointmentID, PersonID , appointmentDate ,userID);
 
             if (newID == 0) { return BadRequest(); }
 
@@ -153,8 +162,7 @@ namespace ApiLayerProject
         public IHttpActionResult DoesLocalDlAppContainsAppointmentType([FromUri] int localDLAppID,
                                                                        [FromUri] int testTypeID)
         {
-            if (localDLAppID < 1) { return BadRequest(); }
-            if (testTypeID < 1) { return BadRequest(); }
+            if (localDLAppID < 1 || testTypeID < 1) { return BadRequest(); }
 
             var appointment = new TestAppointment
             {
@@ -170,8 +178,7 @@ namespace ApiLayerProject
         public IHttpActionResult CountLockedAppointments([FromUri] int localDLAppID,
                                                          [FromUri] int testTypeID)
         {
-            if (localDLAppID < 1) { return BadRequest(); }
-            if (testTypeID < 1) { return BadRequest(); }
+            if (localDLAppID < 1 || testTypeID < 1) { return BadRequest(); }
 
             return Ok(TestAppointmentService.CountLockedAppointments(localDLAppID, testTypeID));
         }

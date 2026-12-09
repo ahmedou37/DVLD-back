@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.InteropServices;
-using System.Web.Http;
+﻿using System.Web.Http;
 using System.Web.Http.Cors;
 
 namespace ApiLayerProject
@@ -11,16 +7,18 @@ namespace ApiLayerProject
     {
         public static void Register(HttpConfiguration config)
         {
-            // Web API configuration and services
 
+            config.EnableCors(new EnableCorsAttribute(
+                    "http://127.0.0.1:5500,http://127.0.0.1:3000,http://localhost:4200,https://localhost:4200",
+                    "*",
+                    "*"
+             ){ SupportsCredentials = true });
 
-            config.EnableCors(new EnableCorsAttribute("*", "*", "*"));
-          //  config.EnableCors(cors);
-            // Web API routes
+            config.Filters.Add(new AuthorizeAttribute());
+            config.Filters.Add(new RateLimitAttribute(300, 180));
+
             config.MapHttpAttributeRoutes();
             config.Formatters.Remove(config.Formatters.XmlFormatter);
-            
-
 
             config.Routes.MapHttpRoute(
                 name: "DefaultApi",
@@ -28,8 +26,6 @@ namespace ApiLayerProject
                 defaults: new { id = RouteParameter.Optional }
             );
 
-
-           
         }
     }
 }

@@ -19,7 +19,7 @@ namespace BisnessLayerProject
         }
 
 
-        public static int AddTestAppointment(TestAppointment appointment)
+        public static int AddTestAppointment(TestAppointment appointment,int userID)
         {
             if (!CheckTestAppointment(appointment)) { return 0; }
 
@@ -29,7 +29,7 @@ namespace BisnessLayerProject
 
             if (DoesLocalDlAppContainsAppointmentType(appointment)) { return 0; }
 
-            appointment.CreatedByUserId =UserService.CurrentUser.UserId;
+            appointment.CreatedByUserId =userID;
             //TestType test= (TestType)appointment.TestTypeID;
             appointment.PaidFees = TestTypesRepo.GetTestTypeFees(appointment.TestTypeID);
             return TestAppointmentRepo.AddTestAppointment(appointment);
@@ -81,31 +81,31 @@ namespace BisnessLayerProject
             return TestAppointmentRepo.DoesLocalAppHasNonLockedAppointmentsOfTestType(localDrivingLicenseAppID, testTypeID);
         }
 
-        public static bool DoesItHasPassedTest(int localDrivingLicenseAppID, int testTypeID)
+        public static bool DoesItHasPassedTest(int localDrivingLicenseAppID, int testTypeID, int userID)
         {
             return TestAppointmentRepo.DoesLocalAppHasPassedTestOfTestType(localDrivingLicenseAppID, testTypeID);
         }
 
-        public static int TakeTest(TestAppointment appointment , bool isPassed , string Note)
+        public static int TakeTest(TestAppointment appointment , bool isPassed , string Note, int userID)
         {
             if (appointment.IsLocked == true) { return 0; };
-            if (UserService.CurrentUser.UserId == 0)
+            if (userID == 0)
             {
                 Debug.WriteLine("no user lgin");
                 return 0;
             }
 
             if (!TestAppointmentRepo.IsTestAppointmentExiste(appointment.TestAppointmentID)) { Debug.WriteLine("yeeeeeeeees"); return 0; }
-            return TestAppointmentRepo.TakeTest(appointment, UserService.CurrentUser.UserId, isPassed , Note);
+            return TestAppointmentRepo.TakeTest(appointment, userID, isPassed , Note);
         }
 
-        public static int RetakeTest(int TestAppointmentID, int PersonID , DateTime appointmentDate )
+        public static int RetakeTest(int TestAppointmentID, int PersonID , DateTime appointmentDate, int userID)
         {
             TestAppointment appointment = FindByID(TestAppointmentID);
 
             if (appointment.TestAppointmentID==0 || appointment.IsLocked == false) {  return 0; };
 
-            if (UserService.CurrentUser.UserId == 0) { 
+            if (userID == 0) { 
                 Debug.WriteLine("no user lgin");
                 return 0;
             }
@@ -113,7 +113,7 @@ namespace BisnessLayerProject
 
             if (appointmentDate != null) { appointment.AppointmentDate = appointmentDate; }
 
-            return TestAppointmentRepo.RetakeTest(appointment,PersonID , UserService.CurrentUser.UserId);
+            return TestAppointmentRepo.RetakeTest(appointment,PersonID , userID);
         }
       
         public static bool DoesLocalDlAppContainsAppointmentType(TestAppointment appointment)

@@ -66,6 +66,12 @@ namespace ApiLayerProject.Controllers
             return Ok(PersonService.IsNationalNoExist(NationalNo));
         }
 
+        [Route("api/people/byDetainLicenseID/{detainID:int}")]
+        [HttpGet]
+        public IHttpActionResult FindByDetainLicenseID(int detainID)
+        {
+            return Ok(PersonService.FindByDetainLicenseID(detainID));
+        }
 
     }
 }
